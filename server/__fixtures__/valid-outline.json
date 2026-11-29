@@ -1,0 +1,116 @@
+{
+  "title": "Apache Kafka",
+  "hook": "How do you keep an ordered log of events when producers and consumers scale independently?",
+  "problem": "A shared database table becomes a write hotspot and couples producers to consumers. Kafka keeps an append-only partitioned log so writers and readers scale separately.",
+  "objectives": [
+    "Analyze how partitions order records.",
+    "Apply consumer groups to parallel reads.",
+    "Design a topic layout for a high-throughput pipeline."
+  ],
+  "nodes": [
+    {
+      "id": "apache-kafka",
+      "primitiveKey": "apache-kafka",
+      "layer": "root",
+      "title": "Apache Kafka",
+      "subtitle": "Distributed event log",
+      "minutes": 40
+    },
+    {
+      "id": "topics",
+      "primitiveKey": "apache-kafka/topics",
+      "layer": "branch",
+      "title": "Topics and partitions",
+      "subtitle": "Ordered shards",
+      "minutes": 30
+    },
+    {
+      "id": "consumers",
+      "primitiveKey": "apache-kafka/consumers",
+      "layer": "branch",
+      "title": "Consumer groups",
+      "subtitle": "Parallel readers",
+      "minutes": 25
+    },
+    {
+      "id": "replication",
+      "primitiveKey": "apache-kafka/replication",
+      "layer": "branch",
+      "title": "Leader replication",
+      "subtitle": "In-sync replicas",
+      "minutes": 25
+    },
+    {
+      "id": "append-log",
+      "primitiveKey": "append-only-log",
+      "layer": "leaf",
+      "title": "Append-only log",
+      "subtitle": "Immutable sequence",
+      "minutes": 30
+    },
+    {
+      "id": "partitioning",
+      "primitiveKey": "partitioning",
+      "layer": "leaf",
+      "title": "Partitioning",
+      "subtitle": "Key-based placement",
+      "minutes": 30
+    },
+    {
+      "id": "pub-sub",
+      "primitiveKey": "pub-sub",
+      "layer": "leaf",
+      "title": "Publish and subscribe",
+      "subtitle": "Decoupled messaging",
+      "minutes": 25
+    },
+    {
+      "id": "leader-election",
+      "primitiveKey": "leader-election",
+      "layer": "leaf",
+      "title": "Leader election",
+      "subtitle": "Partition leaders",
+      "minutes": 30
+    }
+  ],
+  "edges": [
+    { "from": "apache-kafka", "to": "topics", "kind": "HAS_COMPONENT" },
+    { "from": "apache-kafka", "to": "consumers", "kind": "HAS_COMPONENT" },
+    { "from": "apache-kafka", "to": "replication", "kind": "HAS_COMPONENT" },
+    { "from": "topics", "to": "append-log", "kind": "HAS_COMPONENT" },
+    { "from": "topics", "to": "partitioning", "kind": "HAS_COMPONENT" },
+    { "from": "consumers", "to": "pub-sub", "kind": "HAS_COMPONENT" },
+    { "from": "replication", "to": "leader-election", "kind": "HAS_COMPONENT" },
+    { "from": "topics", "to": "append-log", "kind": "REQUIRES_PRIMITIVE" },
+    { "from": "topics", "to": "partitioning", "kind": "REQUIRES_PRIMITIVE" },
+    { "from": "consumers", "to": "pub-sub", "kind": "REQUIRES_PRIMITIVE" },
+    { "from": "replication", "to": "leader-election", "kind": "REQUIRES_PRIMITIVE" },
+    { "from": "apache-kafka", "to": "topics", "kind": "REQUIRES_PRIMITIVE" },
+    { "from": "apache-kafka", "to": "consumers", "kind": "REQUIRES_PRIMITIVE" },
+    { "from": "apache-kafka", "to": "replication", "kind": "REQUIRES_PRIMITIVE" }
+  ],
+  "diagnostic": [
+    {
+      "id": "log-shape",
+      "kicker": "Event log",
+      "prompt": "What property of an append-only log makes replay possible?",
+      "mapsTo": "append-log",
+      "choices": [
+        { "id": "mutable", "label": "Records can be updated in place." },
+        { "id": "immutable", "label": "Records are immutable and ordered by offset.", "correct": true },
+        { "id": "random", "label": "Records land in random order." }
+      ]
+    },
+    {
+      "id": "partition-key",
+      "kicker": "Placement",
+      "prompt": "Why do related events share a partition key?",
+      "mapsTo": "partitioning",
+      "choices": [
+        { "id": "order", "label": "So they stay ordered on one partition.", "correct": true },
+        { "id": "speed", "label": "So they skip the disk." },
+        { "id": "leader", "label": "So they bypass the leader." }
+      ]
+    }
+  ]
+}

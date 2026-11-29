@@ -1,0 +1,9 @@
+{
+  "fromTopic": "Git",
+  "mapping": [
+    { "familiar": "A commit history that only grows", "concept": "An append-only partition log" },
+    { "familiar": "A commit hash that never moves", "concept": "An offset inside a partition" },
+    { "familiar": "Checking out an older commit", "concept": "Rewinding a consumer to an earlier offset" }
+  ],
+  "breaksWhere": "Git history is a directed acyclic graph that can branch and merge. A Kafka partition is a single linear sequence, and retention can drop the oldest segments forever."
+}
