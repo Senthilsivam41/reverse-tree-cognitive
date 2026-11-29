@@ -1,0 +1,67 @@
+{
+  "bloom": "Apply",
+  "why": "An append-only log stores events as an immutable sequence. Each record gets an offset. Readers advance their own position, so producers never wait on consumers. Replay is just reading from an earlier offset again.",
+  "steps": [
+    "Append a record and note its offset.",
+    "Advance a consumer past that offset.",
+    "Replay from the earlier offset and compare."
+  ],
+  "hints": [
+    "Offsets are positions in one partition, not global ids.",
+    "Deletes never rewrite history. Retention drops old segments instead."
+  ],
+  "docs": [
+    {
+      "href": "https://kafka.apache.org/documentation/#intro_topics",
+      "label": "Apache Kafka: topics and logs"
+    },
+    {
+      "href": "https://example.com/made-up",
+      "label": "A non-official page"
+    }
+  ],
+  "check": {
+    "kind": "single",
+    "prompt": "What makes replay possible?",
+    "choices": [
+      { "id": "mutable", "label": "Records can be edited later." },
+      { "id": "offsets", "label": "Immutable records keep their offsets forever within retention." },
+      { "id": "leader", "label": "Only the leader can read." }
+    ],
+    "answer": "offsets",
+    "explain": "Offsets stay put while retention keeps the segment, so any consumer can rewind."
+  },
+  "recall": [
+    {
+      "kind": "single",
+      "prompt": "Who owns a consumer's position in the log?",
+      "choices": [
+        { "id": "producer", "label": "The producer." },
+        { "id": "consumer", "label": "The consumer, via its offset." }
+      ],
+      "answer": "consumer",
+      "explain": "Each consumer tracks how far it has read."
+    },
+    {
+      "kind": "single",
+      "prompt": "Can a record in the middle of a partition be overwritten?",
+      "choices": [
+        { "id": "no", "label": "No. The log is append-only." },
+        { "id": "yes", "label": "Yes, by key." }
+      ],
+      "answer": "no",
+      "explain": "Updates appear as later appends, not in-place edits."
+    }
+  ],
+  "reuse": {
+    "kind": "freeform",
+    "mode": "explain",
+    "prompt": "Explain why two consumers can read the same topic at different rates without blocking the producer.",
+    "rubric": [
+      "Mentions independent consumer offsets",
+      "Mentions the append-only or immutable log",
+      "States that producers do not wait on consumers"
+    ],
+    "relatedPrimitiveKeys": ["append-only-log", "pub-sub"]
+  }
+}

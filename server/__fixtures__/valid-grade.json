@@ -1,0 +1,5 @@
+{
+  "score": 0.75,
+  "feedback": "You named independent offsets and the append-only log. You did not say that producers keep writing while slow consumers lag.",
+  "missingPrimitiveKeys": ["pub-sub", "invented-key"]
+}
