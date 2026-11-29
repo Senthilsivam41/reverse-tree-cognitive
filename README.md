@@ -1,43 +1,115 @@
 # ReverseTree
 
-Learn any topic by climbing a reverse tree: start from the problem it solves, break it into components, then into primitives. Every node uses the same loop — **Read**, **Revise**, **Reuse** — and the progress bar measures understanding, not page visits.
+ReverseTree is a local learning app that builds a **reverse tree** for a topic: problem at the root, components below, primitives at the leaves. You climb with the same loop on every node — **Read**, **Revise**, **Reuse** — and an understanding bar tracks mastery, not page views.
 
-Apache Cassandra ships as the curated reference tree. Any other topic can be generated through the API.
+Apache Cassandra ships as the curated reference tree. Other topics can be generated when an OpenRouter API key is configured.
 
-## Run locally
+## Prerequisites
+
+- Node.js 20+ (ESM; project uses Vite 7, React 19, Express 5)
+- npm
+- Optional: [OpenRouter](https://openrouter.ai/) API key for generated topics, lessons, analogies, and freeform grading
+
+## Quickstart
 
 ```sh
 cp .env.example .env
-# optional: set OPENROUTER_API_KEY for topic generation
 npm install
 npm test
 npm run dev
 ```
 
-- Client: Vite on the usual local port, proxying `/api` to the server.
-- Server: Express on `0.0.0.0:$PORT` (default `8787`).
-- Production: `npm run build && npm start` serves `dist` from the same process.
+Then open the Vite URL printed in the terminal (default `http://127.0.0.1:5173`).
 
-Without `OPENROUTER_API_KEY`, curated Cassandra still works. Generation endpoints return `503`.
+**Verify**
+
+1. Home loads with the Cassandra curated card.
+2. Open Cassandra → tree → a leaf (for example Consistent hashing) → complete a Read check.
+3. `GET /api/health` on the API port returns `{ "ok": true, "llm": false }` when no key is set.
+
+Without `OPENROUTER_API_KEY`, curated Cassandra still works. Generation endpoints return **503**.
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Concurrent Vite client + Express API (`tsx watch`) |
+| `npm run build` | Typecheck client and server, then Vite production build |
+| `npm start` | Serve API and `dist/` from one process (`0.0.0.0:$PORT`) |
+| `npm test` | Vitest (`src/`, `shared/`, `server/`) |
+| `npm run preview` | Vite preview of `dist/` only (API not included) |
+
+## Configuration
+
+Copy `.env.example` to `.env`. Never commit `.env`.
+
+| Variable | Required | Default | Description |
+| --- | :---: | --- | --- |
+| `OPENROUTER_API_KEY` | No | empty | Enables LLM outline, lesson, analogy, and grade |
+| `LLM_MODEL` | No | `openrouter/auto` | OpenRouter model id |
+| `PORT` | No | `8787` | API listen port; bind address is `0.0.0.0` |
+| `OPENROUTER_REFERER` | No | unset | Optional OpenRouter `HTTP-Referer` header |
+
+Dev proxy: Vite forwards `/api` → `http://127.0.0.1:8787` (see `vite.config.ts`).
+
+## How learning works
+
+1. **Framing / diagnostic** — set known topics and baseline for a tree.
+2. **Tree** — root → branches → leaves. `HAS_COMPONENT` edges draw structure; `REQUIRES_PRIMITIVE` edges gate unlocks.
+3. **Read** — lesson + checkpoint. Marks the primitive as read.
+4. **Revise** — spaced recall (intervals **1 / 3 / 7 / 14 / 30** days after successes). Due items collect under **Revise**.
+5. **Reuse** — apply the idea (lab or freeform). Pass threshold: reuse score **≥ 0.7**.
+
+A node counts as done when it is skipped, or when Read and at least one successful recall are recorded. Full mastery also needs Reuse ≥ 0.7. Progress is stored by `primitiveKey` so the same idea can transfer across topics.
+
+## API
+
+Base URL in production: same origin as the app. In development: Vite proxy or `http://127.0.0.1:8787`.
+
+Mutating `/api/*` routes (non-GET) are rate-limited to **20 requests per IP per 60 seconds**. Exceeding the limit returns **429** with `Retry-After`.
+
+| Method | Path | Body (summary) | Success | Common errors |
+| --- | --- | --- | --- | --- |
+| `GET` | `/api/health` | — | `{ ok, llm }` | — |
+| `POST` | `/api/topics` | `{ topic }` | `TopicTree` JSON | 400 validation, 429, 503 no LLM |
+| `POST` | `/api/topics/:id/nodes/:nodeId` | `{ tree, knownTopics? }` | Node lesson | 400 (incl. tree id mismatch), 429, 503 |
+| `POST` | `/api/analogy` | `{ topic, concept, knownTopics }` | Analogy payload | 400, 429, 503 |
+| `POST` | `/api/grade` | `{ task, answer }` | Grade payload | 400, 429, 503 |
+
+JSON bodies are capped at **256kb**. Generation failures that fail schema validation may retry once server-side, then return an error with details when available.
 
 ## Persistence
 
-Browser `localStorage` only, no accounts:
+Browser `localStorage` only — no accounts or server-side user store.
 
 | Key | Contents |
 | --- | --- |
-| `reversetree.profile.v1` | Known topics, text size, contrast, representation |
-| `reversetree.topics.v1` | Generated trees, per-topic meta |
+| `reversetree.profile.v1` | Known topics, text size, contrast, representation preference |
+| `reversetree.topics.v1` | Generated trees and per-topic meta |
 | `reversetree.primitives.v1` | Cross-topic mastery by `primitiveKey` |
 
-Legacy `reversetree.cassandra.v1` is migrated once on load.
+Legacy `reversetree.cassandra.v1` migrates once on load.
 
-## Architecture
+## Layout
 
-- `shared/` — Zod contracts and DAG validation used by client and server.
-- `src/topics/cassandra.ts` — curated TopicTree with lessons, recall, and reuse.
-- `src/domain/mastery.ts` — read / revise / reuse math, spaced intervals, decay.
-- `src/labs/registry.tsx` — sandboxes and diagrams keyed by `primitiveKey`.
-- `server/` — OpenRouter-backed outline, lesson, analogy, and grade endpoints.
+| Path | Role |
+| --- | --- |
+| `shared/` | Zod contracts and DAG validation shared by client and server |
+| `src/` | React UI, mastery/progress domain, labs, local stores |
+| `src/topics/cassandra.ts` | Curated Cassandra `TopicTree` |
+| `server/` | Express app, OpenRouter client, prompts, rate limit |
+| `server/prompts/` | Outline, lesson, analogy, and grade prompt builders |
 
-`HAS_COMPONENT` draws the tree. `REQUIRES_PRIMITIVE` gates unlocking. A node is done when it is skipped or when Read and at least one successful recall are recorded. Mastery also needs Reuse ≥ 0.7.
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Generation buttons fail with 503 | Set `OPENROUTER_API_KEY` in `.env` and restart `npm run dev` |
+| Client calls hang or 502 on `/api` | API not running; ensure concurrent `npm run dev` or start `npm run dev:server` |
+| 429 Too many requests | Wait for the window (60s) or slow generation retries |
+| Progress missing after browser clear | Expected — data lives only in `localStorage` |
+| `npm test` fails after pull | Run `npm install`; tests need no API key |
+
+## License
+
+See [LICENSE](./LICENSE).
