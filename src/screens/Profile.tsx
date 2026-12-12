@@ -2,12 +2,15 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { UnderstandingBar } from '../components/UnderstandingBar'
 import { dueLabel, understandingOf } from '../domain/mastery'
+import { JourneyEvidence } from '../features/liquid-clustering/JourneyEvidence'
+import { useLiquidJourney } from '../features/liquid-clustering/journeyStore'
 import { useMastery } from '../state/masteryStore'
 import { useProfile } from '../state/profileStore'
 import { useTopics } from '../state/topicsStore'
 
 export function Profile() {
-  const { knownTopics, setKnownTopics } = useProfile()
+  const { knownTopics, setKnownTopics, resetGoals } = useProfile()
+  const { reset: resetJourney } = useLiquidJourney()
   const { records, now, resetMastery } = useMastery()
   const { trees, resetProgress } = useTopics()
   const [draft, setDraft] = useState(knownTopics.join(', '))
@@ -36,9 +39,10 @@ export function Profile() {
 
   return (
     <main id="content" className="main">
-      <p className="eyebrow">Profile</p>
-      <h1 className="display">Known topics and primitives</h1>
+      <h1 className="display">Profile</h1>
       <p className="lede">Progress stays in this browser. Known topics power the “Explain it like…” panel.</p>
+
+      <JourneyEvidence />
 
       <section className="panel">
         <h2>Known topics</h2>
@@ -99,6 +103,8 @@ export function Profile() {
             }
             resetMastery()
             resetProgress()
+            resetJourney()
+            resetGoals()
             setConfirm(false)
           }}
         >

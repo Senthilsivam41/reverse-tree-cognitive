@@ -19,11 +19,19 @@
 
 ## 4. Contextual generation and personal extensions
 
-- [ ] 4.1 Add contextual answers and requests for direction through the existing server-side provider boundary. Verify that only the relevant question and topic context is sent and that the curated walkthrough remains usable without the provider.
-- [ ] 4.2 Resolve selected directions to existing concepts or validate and save a generated personal concept. Verify deduplication, valid links, and that a late response respects the current route.
-- [ ] 4.3 Provide a retry from the original answer on timeout or invalid content. Verify that a failed attempt preserves the current concept, saved tree, and trail.
+- [x] 4.1 Add contextual answers and requests for direction through the existing server-side provider boundary. Verify that only the relevant question and topic context is sent and that the curated walkthrough remains usable without the provider.
+- [x] 4.2 Resolve selected directions to existing concepts or validate and save a generated personal concept. Verify deduplication, valid links, and that a late response respects the current route.
+- [x] 4.3 Provide a retry from the original answer on timeout or invalid content. Verify that a failed attempt preserves the current concept, saved tree, and trail.
 
 ## 5. Persona evidence and final verification
 
-- [ ] 5.1 Present optional Profile persona evidence and learner-controlled goal completion. Verify the unconfigured Profile view, Developer and Architect examples, and explicit completion.
-- [ ] 5.2 Verify the full walkthrough on desktop and phone, including keyboard navigation, local persistence, an alternate route, generation failure, and a new personal branch. Run `npm test` and `npm run build` and record their results separately from browser and live provider checks.
+- [x] 5.1 Present optional Profile persona evidence and learner-controlled goal completion. Verify the unconfigured Profile view, Developer and Architect examples, and explicit completion.
+- [x] 5.2 Verify the full walkthrough on desktop and phone, including keyboard navigation, local persistence, an alternate route, generation failure, and a new personal branch. Run `npm test` and `npm run build` and record their results separately from browser and live provider checks.
+
+### Verification
+
+- `npm test` passed all 45 tests, including scoped provider inputs, invalid checkpoint rejection, and shared evidence across routes.
+- `npm run build` passed for the client and server type checks and the production bundle.
+- Chrome at 1440px ran with generation disabled. The curated walkthrough recorded Read, Recall, and Reuse evidence, reopened alternate routes after reload, showed Developer and Architect evidence, and persisted explicit goal completion. The Cassandra tree also opened.
+- Chrome at 375px used a mocked provider. Keyboard selection showed visible focus. The browser verified scoped contextual questions and direction requests, a simulated timeout and retry, saved branches after reload, and a late response that left the current route in place. Personal checkpoint evidence left the walkthrough score unchanged.
+- Live OpenRouter inference was outside this verification.

@@ -115,11 +115,17 @@ export const DEFAULT_QUESTIONS = [
 ] as const
 
 export function seededQuestion(input: string) {
-  if (/\b(hive|partition\w*|bucket\w*)\b/i.test(input)) return DEFAULT_QUESTIONS[1]
-  if (/\buuid\w*\b|random|customer.?id/i.test(input)) return DEFAULT_QUESTIONS[2]
-  if (/optimi[sz]e|rewrite|transaction.log/i.test(input)) return DEFAULT_QUESTIONS[3]
-  if (/statistics|min\b|max\b|rang(e|es)|skip/i.test(input)) return DEFAULT_QUESTIONS[4]
-  if (/what.+next|stuck|deeper|where.+start/i.test(input)) return DEFAULT_QUESTIONS[5]
-  if (/why|help|benefit|liquid cluster/i.test(input)) return DEFAULT_QUESTIONS[0]
+  const question = input.toLowerCase().replace(/[?.!]+$/, '').trim()
+  const exact = DEFAULT_QUESTIONS.find(({ prompt }) => prompt.toLowerCase().replace(/\?$/, '') === question)
+  if (exact) return exact
+  if (/^(is this (the same as )?partitioning|why use liquid clustering)$/.test(question)) {
+    return question.startsWith('is') ? DEFAULT_QUESTIONS[1] : DEFAULT_QUESTIONS[0]
+  }
+  if (/\bpartition\w*\b/.test(question) && /\b(events? table|hive|same as)\b/.test(question)) return DEFAULT_QUESTIONS[1]
+  if (/\b(random\w*|v4)\b/.test(question) && /\buuid\w*\b/.test(question) && /\b(files?|lookup|ids?)\b/.test(question)) {
+    return DEFAULT_QUESTIONS[2]
+  }
+  if (/^(what does optimize change|what happens during a rewrite)$/.test(question)) return DEFAULT_QUESTIONS[3]
+  if (/^(why does this query read so many files|how does file skipping work)$/.test(question)) return DEFAULT_QUESTIONS[4]
   return undefined
 }

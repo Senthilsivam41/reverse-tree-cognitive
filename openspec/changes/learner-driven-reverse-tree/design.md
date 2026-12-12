@@ -20,7 +20,7 @@ Show prerequisites as background links. Keep checkpoint and diagnostic behavior 
 
 Use the curated tree as the shared baseline. Store learner-added concepts and links as a personal extension in the browser. A stable concept identifier lets different paths open one concept and share checkpoint evidence. Record routes as visits with their actual sequence of concepts. Preserve the original structural parent and represent alternate routes as links so the existing hierarchy stays a tree.
 
-The five-topic walkthrough fits the existing curated schema. Keep additions in a separately validated personal extension. Guard local writes against invalid references and duplicates. Render the active branch and its context as the default view when a tree is large.
+The five-topic walkthrough fits the existing curated schema. The separately validated personal extension supports up to 40 saved branches per browser. The workspace retains the 100 most recent AI answers in the browser so learners can return to their choices. Saved branches remain available independently of answer history. Local writes reject invalid references and duplicate branch identities. The workspace shows the active branch and keeps the personal tree available on demand.
 
 ### Split answering from committing a personal branch
 
@@ -53,5 +53,4 @@ Load existing topic, profile, and mastery records alongside the new optional loc
 
 ## Open Questions
 
-- Choose personal-extension storage limits in the data contract task. Larger curated curricula can build on the first walkthrough later.
 - Define detailed PM and QA evidence criteria when the curriculum includes suitable checkpoints.

@@ -1,13 +1,14 @@
 import express, { type NextFunction, type Request, type Response } from 'express'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { ContextualQuestionSchema, DeepDiveRequestSchema } from '../shared/explorationSchema'
 import {
   AnalogyRequestSchema,
   GenerateLessonRequestSchema,
   GenerateTopicRequestSchema,
   GradeRequestSchema,
 } from '../shared/topicSchema'
-import { GenerationError, generateAnalogy, generateLesson, generateOutline, gradeAnswer } from './generate'
+import { answerContextualQuestion, GenerationError, generateAnalogy, generateDeepDive, generateLesson, generateOutline, gradeAnswer } from './generate'
 import { LlmUnavailableError, type LlmClient } from './llm'
 import { createRateLimiter, type RateLimiter } from './rateLimit'
 
@@ -81,6 +82,18 @@ export function createApp(options: AppOptions) {
     } catch (error) {
       return next(error)
     }
+  })
+
+  app.post('/api/exploration/answer', async (req, res) => {
+    const body = ContextualQuestionSchema.safeParse(req.body)
+    if (!body.success) return sendError(res, 400, 'Invalid question', body.error.issues.map((issue) => issue.message))
+    return res.json(await answerContextualQuestion(options.llm, body.data))
+  })
+
+  app.post('/api/exploration/deep-dive', async (req, res) => {
+    const body = DeepDiveRequestSchema.safeParse(req.body)
+    if (!body.success) return sendError(res, 400, 'Invalid direction', body.error.issues.map((issue) => issue.message))
+    return res.json(await generateDeepDive(options.llm, body.data))
   })
 
   app.post('/api/grade', async (req, res, next) => {

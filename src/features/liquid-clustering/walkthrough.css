@@ -1,11 +1,12 @@
 .liquid-workspace { max-width: 70rem; }
 .liquid-workspace .display { max-width: none; }
-.liquid-workspace :focus-visible { scroll-margin-top: 7rem; }
+.liquid-workspace :focus-visible, .liquid-workspace [tabindex="-1"]:focus { scroll-margin-top: 7rem; }
 .liquid-jump { display: none; }
 .liquid-brain, .liquid-map { scroll-margin-top: 7rem; }
 .liquid-breadcrumb, .liquid-seeds, .liquid-stage-nav { display: flex; flex-wrap: wrap; gap: .4rem .75rem; }
 .liquid-breadcrumb { margin-bottom: .6rem; font: .79rem var(--mono); }
-.liquid-breadcrumb a + a::before { content: ' / '; margin-right: .65rem; color: var(--muted); }
+.liquid-crumb { display: inline-flex; gap: .65rem; min-width: 0; overflow-wrap: anywhere; }
+.liquid-crumb > span { color: var(--muted); }
 .liquid-breadcrumb [aria-current], .liquid-links [aria-current] { color: var(--ink); font-weight: 700; }
 .liquid-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(17rem, 23rem); gap: 1rem; align-items: start; }
 .liquid-ask, .liquid-topic, .liquid-map { margin-bottom: 1rem; min-width: 0; }
@@ -62,4 +63,18 @@
   .liquid-grid { grid-template-columns: minmax(0, 1fr); }
   .liquid-jump { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: .6rem; font: 650 .83rem var(--sans); }
   .liquid-aside { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: .75rem; align-items: start; }
+}
+
+.liquid-answer, .liquid-personal { overflow-wrap: anywhere; }
+.liquid-direction { padding: .2rem .35rem; text-align: start; white-space: normal; }
+.liquid-request { margin-top: .75rem; }
+.liquid-request p { margin-bottom: .4rem; }
+.liquid-map details { margin-top: .65rem; }
+.liquid-profile, .liquid-profile h2 { scroll-margin-top: 7rem; }
+.liquid-profile li { overflow-wrap: anywhere; }
+.liquid-persona { max-width: 18rem; }
+
+@media (max-width: 540px) {
+  .liquid-workspace :focus-visible, .liquid-workspace [tabindex="-1"]:focus,
+  .liquid-brain, .liquid-map, .liquid-profile, .liquid-profile h2 { scroll-margin-top: 11rem; }
 }

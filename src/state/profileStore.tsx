@@ -6,6 +6,7 @@ import {
   readJson,
   writeJson,
   type Contrast,
+  type Persona,
   type Profile,
   type Representation,
   type TextScale,
@@ -16,6 +17,9 @@ export type ProfileApi = Profile & {
   setTextScale: (value: TextScale) => void
   setContrast: (value: Contrast) => void
   setRepresentation: (value: Representation) => void
+  setPersona: (persona: Persona | null) => void
+  setGoalCompleted: (persona: Persona, completed: boolean) => void
+  resetGoals: () => void
 }
 
 const ProfileContext = createContext<ProfileApi | null>(null)
@@ -52,6 +56,12 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       setTextScale: (textScale) => setProfile((current) => ({ ...current, textScale })),
       setContrast: (contrast) => setProfile((current) => ({ ...current, contrast })),
       setRepresentation: (representation) => setProfile((current) => ({ ...current, representation })),
+      setPersona: (persona) => setProfile((current) => ({ ...current, persona })),
+      setGoalCompleted: (persona, completed) => setProfile((current) => {
+        const otherGoals = current.completedGoals.filter((goal) => goal !== persona)
+        return { ...current, completedGoals: completed ? [...otherGoals, persona] : otherGoals }
+      }),
+      resetGoals: () => setProfile((current) => ({ ...current, completedGoals: [] })),
     }),
     [profile],
   )

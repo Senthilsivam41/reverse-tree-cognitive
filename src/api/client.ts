@@ -1,3 +1,4 @@
+import { ContextualAnswerSchema, DeepDiveSchema, type ContextualQuestion, type DeepDiveRequest } from '../../shared/explorationSchema'
 import {
   AnalogySchema,
   GradeSchema,
@@ -39,6 +40,14 @@ async function post<T>(path: string, body: unknown, schema: { parse: (value: unk
 
 export function generateTopic(topic: string): Promise<TopicTree> {
   return post('/api/topics', { topic }, TopicTreeSchema)
+}
+
+export function requestContextualAnswer(request: ContextualQuestion) {
+  return post('/api/exploration/answer', request, ContextualAnswerSchema)
+}
+
+export function requestDeepDive(request: DeepDiveRequest) {
+  return post('/api/exploration/deep-dive', request, DeepDiveSchema)
 }
 
 export function generateLesson(tree: TopicTree, nodeId: string, knownTopics: readonly string[]): Promise<NodeLesson> {

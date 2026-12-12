@@ -3,21 +3,23 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { createApp } from './app'
-import type { LlmClient } from './llm'
+import type { ChatMessage, LlmClient } from './llm'
 import { createUnconfiguredClient } from './llm'
 import { createRateLimiter } from './rateLimit'
 
 const fixtures = path.dirname(fileURLToPath(import.meta.url)) + '/__fixtures__'
 const load = (name: string) => JSON.parse(readFileSync(path.join(fixtures, name), 'utf8')) as unknown
 
-type MockClient = LlmClient & { calls: number; responses: string[] }
+type MockClient = LlmClient & { calls: number; responses: string[]; messages: (readonly ChatMessage[])[] }
 
 function mockLlm(responses: string[]): MockClient {
   const client: MockClient = {
     configured: true,
     calls: 0,
     responses: [...responses],
-    async complete() {
+    messages: [],
+    async complete(messages) {
+      client.messages.push(messages)
       const next = client.responses[client.calls]
       client.calls += 1
       if (next === undefined) throw new Error('Unexpected LLM call')
@@ -50,6 +52,45 @@ async function request(
 }
 
 describe('API with mocked LLM', () => {
+  const exploration = {
+    topic: 'Liquid Clustering in Delta Lake',
+    activeConcept: { title: 'File bounds', summary: 'Delta stores bounds when statistics are available.' },
+    question: 'What should I explore next?',
+  }
+
+  it('sends only the question and topic context, and validates existing directions', async () => {
+    const reply = {
+      reply: 'Consider how the distribution of values affects the ranges.',
+      directions: [{ kind: 'existing', topicId: 'uuids', reason: 'Compare ranges across files.' }],
+    }
+    const llm = mockLlm([JSON.stringify({ ...reply, directions: [{ ...reply.directions[0], topicId: 'unknown' }] }), JSON.stringify(reply)])
+    const scoped = { ...exploration, mode: 'direction', concepts: [{ id: 'uuids', label: 'UUID ordering' }] }
+    const result = await request(createApp({ llm }), 'POST', '/api/exploration/answer', {
+      ...scoped, profile: 'Architect', trail: ['hive'], evidence: { read: 1 }, activeConcept: { ...scoped.activeConcept, notes: 'private' },
+    })
+    expect(result).toMatchObject({ status: 200, json: reply })
+    expect(llm.calls).toBe(2)
+    expect(JSON.parse(llm.messages[0]![1]!.content)).toEqual(scoped)
+    expect(JSON.parse(llm.messages[1]![1]!.content)).toEqual(scoped)
+  })
+
+  it('rejects an invalid generated checkpoint and reports unavailable generation', async () => {
+    const invalid = JSON.stringify({
+      reading: 'The writer can collect statistics during the rewrite.',
+      check: {
+        kind: 'single', prompt: 'When can statistics be collected?', answer: 'missing', explain: 'They can be collected during writes.',
+        choices: [{ id: 'write', label: 'During writes' }, { id: 'query', label: 'During query only' }],
+      },
+    })
+    const scoped = { ...exploration, direction: { title: 'Statistics collection', reason: 'Find out when bounds are written.' } }
+    const llm = mockLlm([invalid, invalid])
+    const failed = await request(createApp({ llm }), 'POST', '/api/exploration/deep-dive', { ...scoped, completedGoals: ['architect'] })
+    expect(failed).toMatchObject({ status: 502, json: { error: 'Model output failed validation' } })
+    expect(JSON.parse(llm.messages[0]![1]!.content)).toEqual(scoped)
+    const missing = await request(createApp({ llm: createUnconfiguredClient() }), 'POST', '/api/exploration/deep-dive', scoped)
+    expect(missing.status).toBe(503)
+  })
+
   it('returns a validated outline and assigns an id', async () => {
     const llm = mockLlm([JSON.stringify(load('valid-outline.json'))])
     const app = createApp({ llm })

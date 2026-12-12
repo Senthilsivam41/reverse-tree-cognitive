@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { LIQUID_TOPICS, seededQuestion } from './curriculum'
+import { LIQUID_TOPICS, question, seededQuestion } from './curriculum'
+import { personalId, resolveDirection } from './exploration'
 import { assessPrediction, FILE_LABS } from './fileSkipping'
-import { activityId, EMPTY_JOURNEY, learningProgress, parseJourney, recordEvidence, recordTrail, weightedProgress } from './progress'
+import { activityId, addAnswer, addBranch, EMPTY_JOURNEY, learningProgress, parseJourney, recordEvidence, recordTrail, weightedProgress } from './progress'
 
 describe('Liquid Clustering fixtures', () => {
   it('prunes by date and bucket independently', () => {
@@ -58,5 +59,32 @@ describe('weighted journey evidence', () => {
       }
     }
     expect(learningProgress(journey.evidence)).toMatchObject({ total: 100, complete: true })
+  })
+
+  it('only saves valid branches and preserves one checkpoint across alternate routes', () => {
+    const title = 'Column statistics limits'
+    const id = personalId(title)
+    const branch = {
+      id, title, parentId: 'statistics', reading: 'Statistics may be missing for some columns.',
+      check: question('What if bounds are missing?', ['Keep the file', 'Skip the file'], 0, 'Missing bounds cannot rule out the file.'),
+    }
+    const direction = { kind: 'new', title: 'Column Statistics Limits', reason: 'See how data skipping handles absent bounds.' } as const
+    const saved = addBranch(EMPTY_JOURNEY, branch)
+    expect(addBranch(EMPTY_JOURNEY, { ...branch, parentId: 'missing' })).toBe(EMPTY_JOURNEY)
+    expect(addBranch(EMPTY_JOURNEY, { ...branch, check: { ...branch.check, answer: 'missing' } })).toBe(EMPTY_JOURNEY)
+    expect(addBranch(saved, { ...branch, parentId: 'hive' })).toBe(saved)
+    expect(resolveDirection(direction, saved.branches)).toBe(id)
+    expect(resolveDirection({ ...direction, title: 'Per-file statistics' }, saved.branches)).toBe('statistics')
+    expect(recordTrail(saved, ['statistics', 'missing'])).toBe(saved)
+    const explored = recordTrail(recordTrail(saved, ['statistics', id]), ['hive', id])
+    const withEvidence = recordEvidence(explored, activityId(id, 'read'), 1)
+    const answer = {
+      id: '7839383f-979b-4a01-bc2b-341f4b168a3d', topicId: 'statistics', question: 'Can bounds be absent?',
+      reply: 'Some files may be missing statistics.', directions: [direction],
+    }
+    const restored = parseJourney(JSON.parse(JSON.stringify(addAnswer(withEvidence, answer))))
+    expect(restored).toMatchObject({ branches: [branch], trails: [['statistics', id], ['hive', id]], answers: [answer] })
+    expect(restored.evidence).toEqual({ [activityId(id, 'read')]: 1 })
+    expect(learningProgress(restored.evidence)).toEqual(learningProgress({}))
   })
 })

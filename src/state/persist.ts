@@ -13,6 +13,7 @@ const TextScaleSchema = z.enum(['md', 'lg', 'xl'])
 const ContrastSchema = z.enum(['standard', 'high'])
 const RepresentationSchema = z.enum(['text', 'diagram', 'audio'])
 const EntrySchema = z.enum(['new', 'diagnosed', 'skipped'])
+export const PersonaSchema = z.enum(['developer', 'architect'])
 
 const ProfileSchema = z.object({
   version: z.literal(1),
@@ -20,6 +21,8 @@ const ProfileSchema = z.object({
   textScale: TextScaleSchema,
   contrast: ContrastSchema,
   representation: RepresentationSchema,
+  persona: PersonaSchema.nullable().catch(null),
+  completedGoals: z.array(PersonaSchema).max(2).catch([]),
 })
 
 const TopicMetaSchema = z.object({
@@ -46,6 +49,7 @@ const PrimitiveRecordSchema = z.object({
 export type TextScale = z.infer<typeof TextScaleSchema>
 export type Contrast = z.infer<typeof ContrastSchema>
 export type Representation = z.infer<typeof RepresentationSchema>
+export type Persona = z.infer<typeof PersonaSchema>
 export type Entry = z.infer<typeof EntrySchema>
 export type Profile = z.infer<typeof ProfileSchema>
 export type TopicMeta = z.infer<typeof TopicMetaSchema>
@@ -67,6 +71,8 @@ export const DEFAULT_PROFILE: Profile = {
   textScale: 'md',
   contrast: 'standard',
   representation: 'text',
+  persona: null,
+  completedGoals: [],
 }
 
 export const EMPTY_META: TopicMeta = {
@@ -93,11 +99,13 @@ export function readJson(storage: KeyValueStore, key: string): unknown {
   }
 }
 
-export function writeJson(storage: KeyValueStore, key: string, value: unknown): void {
+export function writeJson(storage: KeyValueStore, key: string, value: unknown): boolean {
   try {
     storage.setItem(key, JSON.stringify(value))
+    return true
   } catch {
     // Quota and private-mode failures keep in-memory state for this session.
+    return false
   }
 }
 
