@@ -12,8 +12,6 @@ import { answerContextualQuestion, GenerationError, generateAnalogy, generateDee
 import { LlmUnavailableError, type LlmClient } from './llm'
 import { createRateLimiter, type RateLimiter } from './rateLimit'
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
-
 export type AppOptions = {
   llm: LlmClient
   limiter?: RateLimiter
@@ -108,7 +106,7 @@ export function createApp(options: AppOptions) {
   })
 
   if (options.serveStatic) {
-    const dist = path.resolve(__dirname, '../dist')
+    const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist')
     app.use(express.static(dist))
     app.get(/^(?!\/api).*/, (_req, res) => {
       res.sendFile(path.join(dist, 'index.html'))

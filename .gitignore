@@ -3,6 +3,9 @@ dist
 .DS_Store
 *.local
 .vite
+.wrangler
+.dev.vars
+.dev.vars.*
 .env
 .env.*
 !.env.example
