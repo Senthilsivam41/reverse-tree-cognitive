@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { UnderstandingBar } from '../components/UnderstandingBar'
 import { deriveTopicView, pathEstimate } from '../domain/progress'
+import { WalkthroughCard } from '../features/liquid-clustering/WalkthroughCard'
 import { useMastery } from '../state/masteryStore'
 import { CURATED_TOPICS } from '../topics/registry'
 
@@ -21,6 +22,7 @@ export function Explore() {
         any other topic from the home page.
       </p>
       <div className="card-grid">
+        <WalkthroughCard />
         {CURATED_TOPICS.map((tree) => {
           const view = deriveTopicView(tree, records, now)
           return (

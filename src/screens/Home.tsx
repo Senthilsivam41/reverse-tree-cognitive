@@ -4,6 +4,7 @@ import { ApiError, generateTopic } from '../api/client'
 import { TreeAura } from '../components/TreeAura'
 import { UnderstandingBar } from '../components/UnderstandingBar'
 import { deriveTopicView, pathEstimate } from '../domain/progress'
+import { WalkthroughCard } from '../features/liquid-clustering/WalkthroughCard'
 import { useMastery } from '../state/masteryStore'
 import { useTopics } from '../state/topicsStore'
 import { CURATED_TOPICS } from '../topics/registry'
@@ -110,6 +111,7 @@ export function Home() {
       <section className="home-section">
         <h2>Curated</h2>
         <div className="card-grid">
+          <WalkthroughCard heading="h3" />
           {CURATED_TOPICS.map((tree) => {
             const view = deriveTopicView(tree, records, now)
             return (

@@ -2,7 +2,7 @@
 
 Learn any topic by climbing a reverse tree: start from the problem it solves, break it into components, then into primitives. Every node uses the same loop — **Read**, **Revise**, **Reuse** — and the progress bar measures understanding, not page visits.
 
-Apache Cassandra ships as the curated reference tree. Any other topic can be generated through the API.
+The curated catalog includes Apache Cassandra and a guided [Liquid Clustering walkthrough](docs/liquid-clustering-learning-kit.md). You can generate other topics through the API.
 
 ## Run locally
 
@@ -18,7 +18,9 @@ npm run dev
 - Server: Express on `0.0.0.0:$PORT` (default `8787`).
 - Production: `npm run build && npm start` serves `dist` from the same process.
 
-Without `OPENROUTER_API_KEY`, curated Cassandra still works. Generation endpoints return `503`.
+Both curated topics work without `OPENROUTER_API_KEY`. Generation endpoints return `503` when the key is absent.
+
+From Home or Explore, choose **Open Liquid Clustering**. Ask a seeded question or pick a topic directly, then use its Read check, Recall flashcards, and Reuse exercise. The brain display gives those stages 30, 30, and 40 points respectively. The file counts come from an illustrative fixture.
 
 ## Persistence
 
@@ -29,6 +31,7 @@ Browser `localStorage` only, no accounts:
 | `reversetree.profile.v1` | Known topics, text size, contrast, representation |
 | `reversetree.topics.v1` | Generated trees, per-topic meta |
 | `reversetree.primitives.v1` | Cross-topic mastery by `primitiveKey` |
+| `reversetree.liquid-clustering.v1` | Liquid Clustering activity evidence and explored routes |
 
 Legacy `reversetree.cassandra.v1` is migrated once on load.
 

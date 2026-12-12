@@ -2,20 +2,20 @@
 
 ## 1. Curated Liquid Clustering walkthrough
 
-- [ ] 1.1 Register the five Liquid Clustering topics, their seeded answers, and their Read, Recall, and Reuse activities. Load the curated example with AI generation disabled and verify that its content and the existing curated topics are available.
-- [ ] 1.2 Implement the file-selection lab. Test the Hive counts of 12 and three with a customer filter and four and one with a date added. Test that the Delta UUID example changes from three candidates to one after the sample rewrite.
+- [x] 1.1 Register the five Liquid Clustering topics, their seeded answers, and their Read, Recall, and Reuse activities. Load the curated example with AI generation disabled and verify that its content and the existing curated topics are available.
+- [x] 1.2 Implement the file-selection lab. Test the Hive counts of 12 and three with a customer filter and four and one with a date added. Test that the Delta UUID example changes from three candidates to one after the sample rewrite.
 
 ## 2. Weighted activity evidence and brain view
 
-- [ ] 2.1 Record passed Read checks, correct pre-reveal Recall, and best Reuse rubric results by activity. Verify that visits, answer reveals, and repeated scores earn no duplicate credit, and that evidence survives reload.
-- [ ] 2.2 Calculate points from the fixed set of walkthrough activities with Read 30%, Recall 30%, and Reuse 40%. Test the 76-point example, the 99.7-point boundary, full completion, and the score after opening an optional branch.
-- [ ] 2.3 Integrate the approved compact brain artwork and milestones using real evidence. Verify independent lighting, text equivalents, visible keyboard focus, reduced motion, and the 100-point **Fully learned** state at desktop and phone widths.
+- [x] 2.1 Record passed Read checks, correct pre-reveal Recall, and best Reuse rubric results by activity. Verify that visits, answer reveals, and repeated scores earn no duplicate credit, and that evidence survives reload.
+- [x] 2.2 Calculate points from the fixed set of walkthrough activities with Read 30%, Recall 30%, and Reuse 40%. Test the 76-point example, the 99.7-point boundary, full completion, and the score after opening an optional branch.
+- [x] 2.3 Integrate the approved compact brain artwork and milestones using real evidence. Verify independent lighting, text equivalents, visible keyboard focus, reduced motion, and the 100-point **Fully learned** state at desktop and phone widths.
 
 ## 3. Learner-controlled browsing and local journey
 
-- [ ] 3.1 Add the question panel, concept links, and return-to-answer behavior. Verify the seeded Liquid Clustering question, Hive and Delta directions for a partitioning question, prerequisites as suggested reading, and selection before navigation.
-- [ ] 3.2 Persist the path taken to each concept and keep the current route visible on desktop and mobile. Verify that two routes to the same concept survive reload and share one set of checkpoint evidence.
-- [ ] 3.3 Exercise the first slice in the browser with no provider configured. Open the walkthrough, pick a direction, complete a Read question, recall a flashcard, submit a file prediction, and verify the score changes and survives reload. Check existing Cassandra routes.
+- [x] 3.1 Add the question panel, concept links, and return-to-answer behavior. Verify the seeded Liquid Clustering question, Hive and Delta directions for a partitioning question, prerequisites as suggested reading, and selection before navigation.
+- [x] 3.2 Persist the path taken to each concept and keep the current route visible on desktop and mobile. Verify that two routes to the same concept survive reload and share one set of checkpoint evidence.
+- [x] 3.3 Exercise the first slice in the browser with no provider configured. Open the walkthrough, pick a direction, complete a Read question, recall a flashcard, submit a file prediction, and verify the score changes and survives reload. Check existing Cassandra routes.
 
 ## 4. Contextual generation and personal extensions
 

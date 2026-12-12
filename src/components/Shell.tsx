@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { LIQUID_PATH } from '../features/liquid-clustering/curriculum'
+import { useLiquidJourney } from '../features/liquid-clustering/journeyStore'
 import { useDueItems } from '../state/derived'
 import { useMastery } from '../state/masteryStore'
 import type { Contrast, TextScale } from '../state/persist'
@@ -11,6 +13,7 @@ export function Shell() {
   const { textScale, contrast, setTextScale, setContrast } = useProfile()
   const { resetMastery } = useMastery()
   const { resetProgress } = useTopics()
+  const { reset: resetLiquidJourney } = useLiquidJourney()
   const due = useDueItems()
   const [confirmReset, setConfirmReset] = useState(false)
 
@@ -27,7 +30,7 @@ export function Shell() {
           </span>
         </Link>
         <nav className="nav" aria-label="Primary">
-          <NavItem to="/explore" current={pathname === '/explore'}>
+          <NavItem to="/explore" current={pathname === '/explore' || pathname === LIQUID_PATH}>
             Explore
           </NavItem>
           <NavItem to="/revise" current={pathname === '/revise'}>
@@ -75,6 +78,7 @@ export function Shell() {
                   }
                   resetMastery()
                   resetProgress()
+                  resetLiquidJourney()
                   setConfirmReset(false)
                 }}
               >
