@@ -42,6 +42,13 @@ export function generateTopic(topic: string): Promise<TopicTree> {
   return post('/api/topics', { topic }, TopicTreeSchema)
 }
 
+export async function isGenerationAvailable(signal: AbortSignal): Promise<boolean> {
+  const response = await fetch('/api/health', { signal })
+  if (!response.ok) return false
+  const health: { llm?: unknown } | null = await response.json()
+  return health?.llm === true
+}
+
 export function requestContextualAnswer(request: ContextualQuestion) {
   return post('/api/exploration/answer', request, ContextualAnswerSchema)
 }

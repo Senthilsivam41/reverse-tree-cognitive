@@ -79,8 +79,7 @@ export function WalkthroughReuse({ topic }: { topic: LiquidTopic }) {
 
   return (
     <>
-      <p>{topic.challenge}</p>
-      {scenarios && <FileLab topic={topic.id} scenarios={scenarios} />}
+      {scenarios ? <FileLab topic={topic} scenarios={scenarios} /> : <p>{topic.challenge}</p>}
       <div className="liquid-rubric">
         {topic.reuse.map((check, index) => {
           const id = activityId(topic.id, 'reuse', index)
@@ -92,13 +91,14 @@ export function WalkthroughReuse({ topic }: { topic: LiquidTopic }) {
   )
 }
 
-function FileLab({ topic, scenarios }: { topic: LiquidTopic['id']; scenarios: readonly ScanCase[] }) {
+function FileLab({ topic, scenarios }: { topic: LiquidTopic; scenarios: readonly ScanCase[] }) {
   const [index, setIndex] = useState(0)
   const scenario = scenarios[index]!
 
   return (
-    <section className="panel liquid-lab" aria-label="File-skipping lab">
-      <h3>File-skipping lab</h3>
+    <section className="panel liquid-lab" aria-labelledby="liquid-file-lab-title">
+      <h3 id="liquid-file-lab-title" tabIndex={-1}>{topic.id === 'statistics' ? 'Three-file challenge' : 'File-skipping lab'}</h3>
+      <p>{topic.challenge}</p>
       {scenarios.length > 1 && (
         <label className="field liquid-case">Query and layout
           <select value={index} onChange={(event) => setIndex(Number(event.target.value))}>
@@ -106,7 +106,7 @@ function FileLab({ topic, scenarios }: { topic: LiquidTopic['id']; scenarios: re
           </select>
         </label>
       )}
-      <Prediction key={scenario.id} topic={topic} scenario={scenario} />
+      <Prediction key={scenario.id} topic={topic.id} scenario={scenario} />
     </section>
   )
 }

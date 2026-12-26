@@ -22,7 +22,6 @@
 .liquid-stage-nav { border-bottom: 1px solid var(--line); padding: .45rem 0 .65rem; margin-bottom: .9rem; }
 .liquid-stage-nav a { font: 650 .85rem var(--sans); padding: .3rem .55rem; border-radius: 6px; }
 .liquid-stage-nav [aria-current] { background: var(--vein); color: var(--panel); }
-.liquid-prompt { color: var(--muted); }
 .liquid-flashcards, .liquid-rubric { display: grid; gap: .8rem; }
 .liquid-topic .check { margin: 0; }
 .liquid-lab { margin: 0 0 1rem; }

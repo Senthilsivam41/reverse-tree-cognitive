@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ApiError, generateTopic } from '../api/client'
+import { ApiError, generateTopic, isGenerationAvailable } from '../api/client'
 import { TreeAura } from '../components/TreeAura'
 import { UnderstandingBar } from '../components/UnderstandingBar'
 import { deriveTopicView, pathEstimate } from '../domain/progress'
+import { THREE_FILE_CHALLENGE } from '../features/liquid-clustering/routes'
 import { WalkthroughCard } from '../features/liquid-clustering/WalkthroughCard'
 import { useMastery } from '../state/masteryStore'
 import { useTopics } from '../state/topicsStore'
@@ -19,9 +20,16 @@ export function Home() {
   const [loading, setLoading] = useState(false)
   const [stage, setStage] = useState(0)
   const [error, setError] = useState<string | null>(null)
+  const [generationAvailable, setGenerationAvailable] = useState<boolean>()
 
   useEffect(() => {
     document.title = 'ReverseTree'
+    const controller = new AbortController()
+    void isGenerationAvailable(controller.signal).then(
+      (available) => { if (!controller.signal.aborted) setGenerationAvailable(available) },
+      () => { if (!controller.signal.aborted) setGenerationAvailable(false) },
+    )
+    return () => controller.abort()
   }, [])
 
   useEffect(() => {
@@ -41,7 +49,7 @@ export function Home() {
 
   async function create() {
     const value = topic.trim()
-    if (!value || loading) return
+    if (!value || loading || !generationAvailable) return
     setLoading(true)
     setStage(0)
     setError(null)
@@ -61,23 +69,16 @@ export function Home() {
     <main id="content" className="main">
       <section className="home-hero" aria-label="Reverse tree introduction">
         <div className="home-hero-copy">
-          <p className="eyebrow">Any topic</p>
-          <h1 className="display">Learn by climbing a reverse tree</h1>
-          <p className="lede">
-            Start from the problem a topic solves. Break it into components, then into primitives. Read, revise, and
-            reuse until the understanding bar fills.
-          </p>
-          <ul className="climb-verbs" aria-label="Mastery stages">
-            <li>Read</li>
-            <li>Revise</li>
-            <li>Reuse</li>
-          </ul>
+          <h1 className="display">Learn by solving a problem</h1>
+          <p className="lede">Start with three data files. Predict which ones a customer lookup can skip.</p>
+          <Link className="btn btn-primary" to={THREE_FILE_CHALLENGE}>Try the three-file challenge</Link>
         </div>
         <div className="home-visual" aria-hidden="true">
           <TreeAura />
         </div>
       </section>
-      <form
+      {generationAvailable === false && <p className="fine">AI topic generation is currently unavailable.</p>}
+      {generationAvailable && <form
         className="home-form"
         onSubmit={(event) => {
           event.preventDefault()
@@ -94,10 +95,10 @@ export function Home() {
             disabled={loading}
           />
         </label>
-        <button className="btn btn-primary" type="submit" disabled={!topic.trim() || loading}>
+        <button className="btn" type="submit" disabled={!topic.trim() || loading}>
           {loading ? 'Generating…' : 'Build a reverse tree'}
         </button>
-      </form>
+      </form>}
       {loading ? <p className="notice" role="status">{STAGES[stage]}</p> : null}
       {error ? (
         <div className="feedback is-bad" role="alert">

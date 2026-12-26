@@ -257,25 +257,6 @@ button, summary, label, .btn { cursor: pointer; }
   margin-bottom: 8px;
 }
 .home-hero-copy { min-width: 0; }
-.climb-verbs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.climb-verbs li {
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--vein);
-  padding: 6px 10px;
-  border: 1px solid color-mix(in srgb, var(--vein) 35%, var(--line));
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--panel) 70%, transparent);
-}
 .home-visual {
   position: relative;
   justify-self: end;

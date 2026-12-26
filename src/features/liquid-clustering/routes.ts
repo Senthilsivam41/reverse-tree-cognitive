@@ -16,6 +16,8 @@ export function locationFor(path: string[], stage: Stage = 'read', answer?: stri
   return query.size ? `${LIQUID_PATH}?${query}` : LIQUID_PATH
 }
 
+export const THREE_FILE_CHALLENGE = locationFor(['statistics'], 'reuse')
+
 export function extendPath(path: string[], topic: string): string[] {
   const position = path.indexOf(topic)
   return position === -1 ? [...path, topic] : path.slice(0, position + 1)

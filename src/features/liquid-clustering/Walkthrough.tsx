@@ -7,7 +7,7 @@ import { DEFAULT_QUESTIONS, LIQUID_PATH, LIQUID_TITLE, LIQUID_TOPICS, liquidTopi
 import { useLiquidJourney } from './journeyStore'
 import { activityId, learningProgress, parsePath } from './progress'
 import { QuestionPanel } from './QuestionPanel'
-import { extendPath, locationFor, parseStage } from './routes'
+import { extendPath, locationFor, parseStage, THREE_FILE_CHALLENGE } from './routes'
 import './walkthrough.css'
 
 const STAGE_LINKS = [{ id: 'read', label: 'Read' }, { id: 'recall', label: 'Revise / Recall' }, { id: 'reuse', label: 'Reuse / Apply' }] as const
@@ -21,6 +21,7 @@ export function LiquidWalkthrough() {
   const active = liquidTopic(activeId ?? '')
   const personal = journey.branches.find(({ id }) => id === activeId)
   const stage = parseStage(query.get('stage'))
+  const isThreeFileChallenge = route === 'statistics' && stage === 'reuse'
   const answerId = query.get('answer') ?? undefined
   const previousId = query.get('back')
   const fromPath = parsePath((query.get('from') ?? '').split(','), journey.branches)
@@ -31,15 +32,23 @@ export function LiquidWalkthrough() {
   const score = learningProgress(journey.evidence)
   const topicHeading = useRef<HTMLHeadingElement>(null)
   const lastRoute = useRef(route)
+  const questionPanel = <QuestionPanel key="questions" path={path} stage={stage} answerId={answerId} back={back} />
 
   useEffect(() => { document.title = `${LIQUID_TITLE} · ReverseTree` }, [])
   useEffect(() => {
     if (route) visit(route.split(','))
     if (lastRoute.current !== route) {
       lastRoute.current = route
-      if (!answerId) topicHeading.current?.focus()
+      if (!answerId && !isThreeFileChallenge) topicHeading.current?.focus()
     }
-  }, [route, visit, answerId])
+  }, [route, visit, answerId, isThreeFileChallenge])
+
+  useEffect(() => {
+    if (!isThreeFileChallenge || answerId) return
+    const heading = document.getElementById('liquid-file-lab-title')
+    heading?.focus({ preventScroll: true })
+    heading?.scrollIntoView({ block: 'start' })
+  }, [isThreeFileChallenge, answerId])
 
   return (
     <main id="content" className="main liquid-workspace">
@@ -59,7 +68,14 @@ export function LiquidWalkthrough() {
       <div className="liquid-jump"><a href="#liquid-topics">All topics</a><a href="#liquid-progress">View progress</a></div>
       <div className="liquid-grid">
         <div>
-          <QuestionPanel path={path} stage={stage} answerId={answerId} back={back} />
+          {!active && !personal && (
+            <section className="panel liquid-topic" aria-labelledby="liquid-start-title">
+              <h2 id="liquid-start-title">Start with one lookup</h2>
+              <p>See how file ranges help Delta Lake decide what to read.</p>
+              <Link className="btn btn-primary" to={THREE_FILE_CHALLENGE}>Try the three-file challenge</Link>
+            </section>
+          )}
+          {!isThreeFileChallenge && questionPanel}
           {(active || personal) ? (
             <section className="panel liquid-topic" aria-labelledby="liquid-topic-title">
               <h2 id="liquid-topic-title" tabIndex={-1} ref={topicHeading}>{active?.title ?? personal?.title}</h2>
@@ -84,7 +100,8 @@ export function LiquidWalkthrough() {
                   onResult={(correct) => { if (correct) record(activityId(personal.id, 'read'), 1) }} />
               </div>}
             </section>
-          ) : <p className="liquid-prompt">Choose a question to start, or open any of the five topics.</p>}
+          ) : null}
+          {isThreeFileChallenge && questionPanel}
         </div>
         <aside className="liquid-aside">
           <BrainProgress progress={score} title="Walkthrough" />

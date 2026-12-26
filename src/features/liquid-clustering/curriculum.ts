@@ -40,7 +40,7 @@ export const LIQUID_TOPICS = [
       question('Where can Delta record the file’s minValues and maxValues?', ['The table name', 'The query history', 'The file’s add.stats in the Delta log'], 2,
         'The Delta log can carry per-file statistics in its add actions.'),
     ],
-    challenge: 'Predict the candidate files for customer_id = 42 using their bounds, then reveal the rows.',
+    challenge: 'Each file shows its smallest and largest customer ID. Pick every file whose range includes 42, then check your prediction.',
     reuse: [question('File B contains 7 and 91. Why did its bounds keep it as a candidate?', ['It contains a matching row.', '42 falls between its bounds.', 'It is partitioned by 42.'], 1,
       'Min and max summarize the range. A value inside the range may still be absent.')],
   },
